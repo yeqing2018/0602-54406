@@ -194,13 +194,15 @@ export class Player {
         this.rightArm.rotation.x = -armSwing
       }
     } else {
-      this.velocity.x *= 0.85
-      this.velocity.z *= 0.85
+      const damping = Math.pow(0.85, deltaTime * 60)
+      this.velocity.x *= damping
+      this.velocity.z *= damping
       
-      this.leftLeg.rotation.x *= 0.9
-      this.rightLeg.rotation.x *= 0.9
-      this.leftArm.rotation.x *= 0.9
-      this.rightArm.rotation.x *= 0.9
+      const rotationDamping = Math.pow(0.9, deltaTime * 60)
+      this.leftLeg.rotation.x *= rotationDamping
+      this.rightLeg.rotation.x *= rotationDamping
+      this.leftArm.rotation.x *= rotationDamping
+      this.rightArm.rotation.x *= rotationDamping
     }
 
     if (this.isClimbing) {
@@ -220,7 +222,11 @@ export class Player {
       this.roll()
     }
 
-    const horizontalVel = new THREE.Vector3(this.velocity.x, 0, this.velocity.z)
+    const horizontalVel = new THREE.Vector3(
+      this.velocity.x * deltaTime,
+      0,
+      this.velocity.z * deltaTime
+    )
     const collision = cityBuilder.checkWallCollision(
       this.position,
       horizontalVel,
@@ -229,8 +235,8 @@ export class Player {
     
     this.position.x = collision.position.x
     this.position.z = collision.position.z
-    this.velocity.x = collision.velocity.x
-    this.velocity.z = collision.velocity.z
+    this.velocity.x = collision.velocity.x / deltaTime
+    this.velocity.z = collision.velocity.z / deltaTime
 
     this.position.y += this.velocity.y * deltaTime
 

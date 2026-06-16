@@ -27,6 +27,7 @@ export class ScoreSystem {
     this.rolls = 0
     this.climbs = 0
     this.falls = 0
+    this.fallPenalty = 0
     
     this.perfectRun = true
   }
@@ -117,7 +118,7 @@ export class ScoreSystem {
   registerFall() {
     this.falls++
     this.flowCombo = 0
-    this.totalScore = Math.max(0, this.totalScore - 200)
+    this.fallPenalty += 200
     this.perfectRun = false
   }
 
@@ -132,12 +133,14 @@ export class ScoreSystem {
       ? Math.floor((this.collectiblesCollected / this.totalCollectibles) * 500)
       : 0
 
-    this.totalScore = 
+    this.totalScore = Math.max(0, 
       this.timeScore +
       this.flowScore +
       this.collectibleScore +
       collectibleBonus +
-      (this.perfectRun ? 500 : 0)
+      (this.perfectRun ? 500 : 0) -
+      this.fallPenalty
+    )
 
     return {
       totalScore: this.totalScore,
@@ -146,6 +149,7 @@ export class ScoreSystem {
       collectibleScore: this.collectibleScore,
       collectibleBonus,
       perfectBonus: this.perfectRun ? 500 : 0,
+      fallPenalty: this.fallPenalty,
       time: this.getFormattedTime(),
       timeSeconds,
       flowCombo: this.maxFlowCombo,
@@ -174,9 +178,10 @@ export class ScoreSystem {
 
   getCurrentScore() {
     return {
-      total: this.flowScore + this.collectibleScore,
+      total: Math.max(0, this.flowScore + this.collectibleScore - this.fallPenalty),
       flow: this.flowScore,
       collectible: this.collectibleScore,
+      fallPenalty: this.fallPenalty,
       combo: this.flowCombo,
       maxCombo: this.maxFlowCombo,
       time: this.getFormattedTime(),

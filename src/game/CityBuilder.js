@@ -311,8 +311,8 @@ export class CityBuilder {
       const withinZ = pz + radius > box.minZ && pz - radius < box.maxZ
 
       if (withinX && withinZ) {
-        if (py >= box.minY - 0.5 && py <= box.maxY + 0.5) {
-          if (py <= box.minY + 1.5 && py >= box.minY - 1) {
+        if (py >= box.minY - 0.5 && py <= box.maxY + 2.0) {
+          if (py <= box.maxY + 1.0 && py >= box.maxY - 2.0) {
             if (box.maxY > groundY) {
               groundY = box.maxY
               onGround = true
